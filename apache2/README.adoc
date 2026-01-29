@@ -1,0 +1,52 @@
+= Quickstart to collect resources for apache2
+
+The configuration needed to collect the necessary resources to run apache2 has been created already. Hence this quickstart does not show how to create the configuration file needed by this script. It only shows how to collect the resources and how to create a distroless container using the files at path `distroless_files/apache2`
+
+All paths are relative to the root directory of this project.
+
+== Collect dependencies
+
+Each app has dependencies it requires to be existent on the system in order to be able to operate normally or to operate at all. On installation an app assumes that certain dependencies are already there e.g. the existence of widely used dependencies. Other dependencies not directly integrated in the operating system will be installed as part of the installation process. We need to find and save all the dependencies as the environment we're going to create must just contain those needed by the app. Nothing more. No shell and no fancy downloads in the background.
+
+The script does the collection of dependencies for us. In case of apache2 we start it the following way:
+
+.Execute command to start collecting
+[source,sh]
+----
+./distroless-builder.sh --configuration-file=distroless_files/apache2/config.sh
+----
+
+The folder `distroless_files/apache2/filesystem` has been created or updated. It contains the required resources to run the app so it is time to build the distroless image.
+
+== Building distroless image
+
+The distroless image just contains the necessary dependency needed to run the app and of course the app itself. Look in the Containerfile at path `distroless_files/apache2/Containerfile` and you will see what it does and why the previous step was necessary.
+
+Let's create the image using the following command:
+
+[source,sh]
+----
+podman build --tag "distroless/apache2:latest" distroless_files/apache2
+----
+
+To be able to see that it works, we included the apache specified vhost configuration and some HTML content inside the structure at `distroless_files/apache2` which got compiled into the image upon `podman build` execution.
+
+== Creating container
+
+The image with tag `distroless/apache2:latest` now exists. Let's create a container using the distroless image:
+
+[source,sh]
+----
+podman create --replace --publish "8000:8000" --name "distroless-apache2" "distroless/apache2:latest"
+----
+
+Here we publish ports so we can test the functionality of apache2 inside its very isolated container.
+
+Let's start the container:
+
+[source,sh]
+----
+podman start "distroless-apache2"
+----
+
+Now open the url http://localhost:8000 using `curl` or with your webbrowser. You should now see a "Hello World" with dummy text.

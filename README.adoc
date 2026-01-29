@@ -1,0 +1,3 @@
+= distroless-files
+
+Example configurations for use with distroless-builder.

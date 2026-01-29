@@ -1,0 +1,9 @@
+# This has been created manually and has to be maintained manually.
+FROM scratch
+
+COPY filesystem /
+
+COPY nontls-vhost.conf /etc/apache2/sites-enabled
+COPY www/ /var/www/html
+
+ENTRYPOINT ["/usr/sbin/apache2", "-D", "FOREGROUND"]
